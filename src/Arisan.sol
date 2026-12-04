@@ -41,26 +41,15 @@ contract Arisan {
         _;
     }
 
-    function createGroup(
-        bytes16 _groupId,
-        uint256 _depositPerMonth,
-        address[] memory _members,
-        uint256 _period
-    ) public groupNotExist(_groupId) {
+    function createGroup(bytes16 _groupId, uint256 _depositPerMonth, address[] memory _members, uint256 _period)
+        public
+        groupNotExist(_groupId)
+    {
         // require(groupList[_groupId].groupId == 0, "Group already exist");
         require(_groupId != 0, "GroupId must not be zero");
         require(_members.length > 0, "Members must not be empty");
         require(_period > 0, "Period must not be zero");
-        groupList[_groupId] = Group(
-            _groupId,
-            _depositPerMonth,
-            msg.sender,
-            _members,
-            0,
-            0,
-            block.timestamp,
-            _period
-        );
+        groupList[_groupId] = Group(_groupId, _depositPerMonth, msg.sender, _members, 0, 0, block.timestamp, _period);
         for (uint256 i = 0; i < _members.length; i++) {
             require(!inGroup[_groupId][_members[i]], "Duplicate member");
             inGroup[_groupId][_members[i]] = true;
@@ -75,19 +64,14 @@ contract Arisan {
         inGroup[_groupId][msg.sender] = true;
     }
 
-    function getGroupInfo(
-        bytes16 _groupId
-    ) public view groupExist(_groupId) returns (Group memory) {
+    function getGroupInfo(bytes16 _groupId) public view groupExist(_groupId) returns (Group memory) {
         // require(groupList[_groupId].groupId != 0, "Group not exist");
         return groupList[_groupId];
     }
 
     function deposit(bytes16 _groupId) public groupExist(_groupId) {
         // require(groupList[_groupId].groupId != 0, "Group not exist");
-        require(
-            inGroup[_groupId][msg.sender],
-            "You are not part of this group"
-        );
+        require(inGroup[_groupId][msg.sender], "You are not part of this group");
         // require(msg.value == groupList[_groupId].depositPerMonth, "Deposit value must equal depositPerMonth");
 
         Group storage currentGroup = groupList[_groupId];
@@ -100,19 +84,13 @@ contract Arisan {
     function withdraw(bytes16 _groupId) public groupExist(_groupId) {
         // require(groupList[_groupId].groupId != 0, "Group not exist");
         Group storage currentGroup = groupList[_groupId];
-        require(
-            block.timestamp >=
-                currentGroup.currentGroupTime + currentGroup.period,
-            ""
-        );
-        address currentReceiver = currentGroup.members[
-            currentGroup.indexReceiver
-        ];
+        require(block.timestamp >= currentGroup.currentGroupTime + currentGroup.period, "");
+        address currentReceiver = currentGroup.members[currentGroup.indexReceiver];
         uint256 amount = currentGroup.balance;
         currentGroup.currentGroupTime = block.timestamp;
         currentGroup.balance = 0;
         currentGroup.indexReceiver = (currentGroup.indexReceiver + 1) % currentGroup.members.length;
-        
+
         usdt.safeTransfer(currentReceiver, amount);
     }
 }
