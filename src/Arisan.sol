@@ -88,7 +88,9 @@ contract Arisan {
         require(block.timestamp >= currentGroup.currentGroupTime + currentGroup.period, "");
         address currentReceiver = currentGroup.members[currentGroup.indexReceiver];
         uint256 amount = currentGroup.balance;
-        require(amount == currentGroup.depositPerMonth * currentGroup.members.length, "Insufficient balance to withdraw");
+        require(
+            amount == currentGroup.depositPerMonth * currentGroup.members.length, "Insufficient balance to withdraw"
+        );
         currentGroup.currentGroupTime = block.timestamp;
         currentGroup.balance = 0;
         currentGroup.indexReceiver = (currentGroup.indexReceiver + 1) % currentGroup.members.length;
