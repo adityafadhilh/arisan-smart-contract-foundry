@@ -213,6 +213,15 @@ contract ArisanTest is Test {
         assertEq(usdt.balanceOf(bob), 100e6);
     }
 
+    function test_RevertWhen_WithdrawNotEnoughBalance() public {
+        _create();
+        _depositAs(alice);
+
+        vm.warp(block.timestamp + PERIOD);
+        vm.expectRevert("Insufficient balance to withdraw");
+        arisan.withdraw(ID);
+    }
+
     // ---------- your turn ----------
     // Write these two BEFORE adding the features. Both should fail at first.
     //
