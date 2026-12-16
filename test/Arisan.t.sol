@@ -109,8 +109,7 @@ contract ArisanTest is Test {
     function test_JoinGroup() public {
         _create();
 
-        vm.prank(carol);
-        arisan.joinGroup(ID);
+        arisan.joinGroup(ID, carol);
 
         Arisan.Group memory g = arisan.getGroupInfo(ID);
         assertEq(g.members.length, 3);
@@ -120,19 +119,26 @@ contract ArisanTest is Test {
     function test_RevertWhen_JoinTwice() public {
         _create();
 
-        vm.prank(alice);
-        vm.expectRevert("You already joined the group");
-        arisan.joinGroup(ID);
+        vm.expectRevert("Already a member");
+        arisan.joinGroup(ID, alice);
     }
 
     function test_RevertWhen_JoinUnknownGroup() public {
         vm.expectRevert("Group not exist");
-        arisan.joinGroup(ID);
+        arisan.joinGroup(ID, carol);
     }
 
     function test_RevertWhen_ReadUnknownGroup() public {
         vm.expectRevert("Group not exist");
         arisan.getGroupInfo(ID);
+    }
+
+    function test_RevertWhen_NotLeader() public {
+        _create();
+
+        vm.prank(alice);
+        vm.expectRevert("Only leader can add member");
+        arisan.joinGroup(ID, carol);
     }
 
     // ---------- deposit ----------

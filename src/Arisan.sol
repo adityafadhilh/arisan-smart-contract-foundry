@@ -56,12 +56,13 @@ contract Arisan {
         }
     }
 
-    function joinGroup(bytes16 _groupId) public groupExist(_groupId) {
+    function joinGroup(bytes16 _groupId, address _member) public groupExist(_groupId) {
         // require(groupList[_groupId].groupId != 0, "Group not exist");
-        require(!inGroup[_groupId][msg.sender], "You already joined the group");
+        require(!inGroup[_groupId][_member], "Already a member");
+        require(msg.sender == groupList[_groupId].leader, "Only leader can add member");
         Group storage currentGroup = groupList[_groupId];
-        currentGroup.members.push(msg.sender);
-        inGroup[_groupId][msg.sender] = true;
+        currentGroup.members.push(_member);
+        inGroup[_groupId][_member] = true;
     }
 
     function getGroupInfo(bytes16 _groupId) public view groupExist(_groupId) returns (Group memory) {
